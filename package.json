@@ -12,9 +12,10 @@
     "adzuna:smoke": "tsx scripts/adzuna-smoke.ts"
   },
   "dependencies": {
+    "@clerk/nextjs": "^7.11.0",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "^7.10.1",
-    "next": "16.4.2",
+    "next": "^16.5.0",
     "pg": "8.23.1",
     "react": "19.2.4",
     "react-dom": "19.2.4"
@@ -26,7 +27,7 @@
     "@types/react-dom": "^19",
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "^9",
-    "eslint-config-next": "16.4.2",
+    "eslint-config-next": "^16.5.0",
     "prisma": "^7.10.1",
     "tailwindcss": "^4",
     "tsx": "^4.23.12",
