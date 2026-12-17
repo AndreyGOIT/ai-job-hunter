@@ -201,32 +201,86 @@ describe("ProfessionalProfile Entity", () => {
   });
 
   it("returns its user id", () => {
-  const profile = ProfessionalProfile.create({
-    id,
-    userId,
-    desiredPosition,
-    skills,
-    locationPreference,
-    workMode,
-    employmentType,
+    const profile = ProfessionalProfile.create({
+      id,
+      userId,
+      desiredPosition,
+      skills,
+      locationPreference,
+      workMode,
+      employmentType,
+    });
+
+    expect(profile.userId.equals(userId)).toBe(true);
   });
 
-  expect(profile.userId.equals(userId)).toBe(true);
-});
+  it("associates the profile with the specified user", () => {
+    const anotherUserId = UserId.create();
 
-it("associates the profile with the specified user", () => {
-  const anotherUserId = UserId.create();
+    const profile = ProfessionalProfile.create({
+      id,
+      userId: anotherUserId,
+      desiredPosition,
+      skills,
+      locationPreference,
+      workMode,
+      employmentType,
+    });
 
-  const profile = ProfessionalProfile.create({
-    id,
-    userId: anotherUserId,
-    desiredPosition,
-    skills,
-    locationPreference,
-    workMode,
-    employmentType,
+    expect(profile.userId.equals(anotherUserId)).toBe(true);
   });
 
-  expect(profile.userId.equals(anotherUserId)).toBe(true);
-});
+  it("updates its location preference", () => {
+    const profile = ProfessionalProfile.create({
+      id,
+      userId,
+      desiredPosition,
+      skills,
+      locationPreference,
+      workMode,
+      employmentType,
+    });
+
+    const newLocation = LocationPreference.create("Porvoo");
+
+    profile.updateLocationPreference(newLocation);
+
+    expect(profile.locationPreference.equals(newLocation)).toBe(true);
+  });
+
+  it("updates its work mode", () => {
+    const profile = ProfessionalProfile.create({
+      id,
+      userId,
+      desiredPosition,
+      skills,
+      locationPreference,
+      workMode,
+      employmentType,
+    });
+
+    const newWorkMode = WorkMode.create("REMOTE");
+
+    profile.updateWorkMode(newWorkMode);
+
+    expect(profile.workMode.equals(newWorkMode)).toBe(true);
+  });
+
+  it("updates its employment type", () => {
+    const profile = ProfessionalProfile.create({
+      id,
+      userId,
+      desiredPosition,
+      skills,
+      locationPreference,
+      workMode,
+      employmentType,
+    });
+
+    const newEmploymentType = EmploymentType.create("PART_TIME");
+
+    profile.updateEmploymentType(newEmploymentType);
+
+    expect(profile.employmentType.equals(newEmploymentType)).toBe(true);
+  });
 });

@@ -62,4 +62,18 @@ export class ProfessionalProfile {
   public updateSkills(skills: Skills): void {
     this.props.skills = skills;
   }
+
+  public updateLocationPreference(
+    locationPreference: LocationPreference,
+  ): void {
+    this.props.locationPreference = locationPreference;
+  }
+
+  public updateWorkMode(workMode: WorkMode): void {
+    this.props.workMode = workMode;
+  }
+
+  public updateEmploymentType(employmentType: EmploymentType): void {
+    this.props.employmentType = employmentType;
+  }
 }
