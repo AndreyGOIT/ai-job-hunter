@@ -1,10 +1,9 @@
-import { auth, currentUser } from "@clerk/nextjs/server";
 import { Suspense } from "react";
+import { redirect } from "next/navigation";
 
-import { ResolveAuthenticatedUser } from "../../src/application/user/use-cases/ResolveAuthenticatedUser";
-import { PrismaUserIdentityRepository } from "../../src/infrastructure/prisma/PrismaUserIdentityRepository";
-import { PrismaUserProvisioningRepository } from "../../src/infrastructure/prisma/PrismaUserProvisioningRepository";
-import { PrismaUserRepository } from "../../src/infrastructure/prisma/PrismaUserRepository";
+import { getAuthenticatedUser } from "../lib/getAuthenticatedUser";
+import { GetProfessionalProfile } from "../../src/application/profile/use-cases/GetProfessionalProfile";
+import { PrismaProfessionalProfileRepository } from "../../src/infrastructure/prisma/PrismaProfessionalProfileRepository";
 
 export default function DashboardPage() {
   return (
@@ -15,35 +14,24 @@ export default function DashboardPage() {
 }
 
 async function DashboardContent() {
-  const clerkAuth = await auth.protect();
+  const user = await getAuthenticatedUser();
 
-  const issuer = clerkAuth.sessionClaims?.iss;
-  const subject = clerkAuth.userId;
-  const clerkUser = await currentUser();
-  const email = clerkUser?.primaryEmailAddress?.emailAddress;
-
-  if (!issuer || !subject || !email) {
-    throw new Error("Clerk session is missing required user details.");
-  }
-
-  const resolveAuthenticatedUser = new ResolveAuthenticatedUser(
-    new PrismaUserIdentityRepository(),
-    new PrismaUserRepository(),
-    new PrismaUserProvisioningRepository(),
+  const getProfessionalProfile = new GetProfessionalProfile(
+    new PrismaProfessionalProfileRepository(),
   );
 
-  const user = await resolveAuthenticatedUser.execute({
-    issuer,
-    subject,
-    email,
-    preferredLanguage: "en",
-  });
+  const profile = await getProfessionalProfile.execute(user.id);
+
+  if (!profile) {
+    redirect("/onboarding");
+  }
 
   return (
     <main className="mx-auto max-w-3xl p-8">
       <h1 className="text-2xl font-semibold">AI Job Hunter</h1>
       <p className="mt-4">Signed in as {user.email.value}</p>
       <p className="mt-2">Application User ID: {user.id.value}</p>
+      <p className="mt-2">Desired position: {profile.desiredPosition.value}</p>
     </main>
   );
 }
