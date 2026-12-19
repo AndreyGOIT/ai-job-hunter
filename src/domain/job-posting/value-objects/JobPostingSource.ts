@@ -1,3 +1,4 @@
+
 export class JobPostingSource {
   private constructor(public readonly value: string) {}
 
@@ -6,12 +7,6 @@ export class JobPostingSource {
 
     if (!normalizedValue) {
       throw new Error("Job posting source cannot be empty");
-    }
-
-    try {
-      new URL(normalizedValue);
-    } catch {
-      throw new Error("Job posting source must be a valid URL");
     }
 
     return new JobPostingSource(normalizedValue);

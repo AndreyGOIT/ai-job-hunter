@@ -29,7 +29,7 @@ describe("AdzunaJobPostingMapper", () => {
     expect(jobPosting.description.value).toBe(
       "JavaScript Developer Corporate ...",
     );
-    expect(jobPosting.source.value).toBe(adzunaJob.redirect_url);
+    expect(jobPosting.source.value).toBe("ADZUNA");
     expect(jobPosting.location.value).toBe("Marlow, Buckinghamshire");
     expect(jobPosting.employmentType.value).toBe("FULL_TIME");
     expect(jobPosting.workMode).toBeUndefined();

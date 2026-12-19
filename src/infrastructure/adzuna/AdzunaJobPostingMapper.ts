@@ -30,7 +30,7 @@ export class AdzunaJobPostingMapper {
       title: JobTitle.create(job.title),
       companyName: CompanyName.create(job.company.display_name),
       description: JobDescription.create(job.description),
-      source: JobPostingSource.create(job.redirect_url),
+      source: JobPostingSource.create("ADZUNA"),
       status: JobPostingStatus.create("OPEN"),
       location: JobLocation.create(job.location.display_name),
       employmentType: EmploymentType.create(this.mapEmploymentType(job)),

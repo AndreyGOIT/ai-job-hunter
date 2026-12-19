@@ -16,7 +16,7 @@ describe("JobPosting Entity", () => {
   const title = JobTitle.create("Full Stack Developer");
   const companyName = CompanyName.create("Example Company");
   const description = JobDescription.create("Develop web applications.");
-  const source = JobPostingSource.create("https://www.linkedin.com/jobs/view/123456789");
+  const source = JobPostingSource.create("LINKEDIN");
   const status = JobPostingStatus.create("OPEN");
   const location = JobLocation.create("Helsinki");
   const employmentType = EmploymentType.create("FULL_TIME");
@@ -245,9 +245,7 @@ describe("JobPosting Entity", () => {
       workMode,
     });
 
-    const newSource = JobPostingSource.create(
-  "https://example.com/jobs/123",
-);
+    const newSource = JobPostingSource.create("TEST_SOURCE");
 
     jobPosting.updateSource(newSource);
 

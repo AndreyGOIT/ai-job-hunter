@@ -19,7 +19,7 @@ describe("JobPosting Entity", () => {
     "We are looking for a Full Stack Developer.",
   );
   const source = JobPostingSource.create(
-    "https://example.com/jobs/full-stack-developer",
+    "TEST_SOURCE",
   );
   const status = JobPostingStatus.create("OPEN");
   const location = JobLocation.create("Helsinki");
@@ -260,7 +260,7 @@ describe("JobPosting Entity", () => {
     });
 
     const newSource = JobPostingSource.create(
-      "https://www.example.com/jobs/updated-source",
+      "UPDATED_SOURCE",
     );
 
     jobPosting.updateSource(newSource);
