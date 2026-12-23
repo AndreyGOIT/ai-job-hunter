@@ -1,13 +1,14 @@
-import { JobPosting } from "../../../domain/job-posting/entities/JobPosting";
+
+import { IncomingJobPublication } from "../models/IncomingJobPublication";
 import { JobSearchCriteria } from "../queries/JobSearchCriteria";
 import { JobSource } from "../ports/JobSource";
 
-export class FetchJobPostings {
+export class FetchIncomingJobPublications {
   public constructor(private readonly jobSource: JobSource) {}
 
   public async execute(
     criteria: JobSearchCriteria,
-  ): Promise<readonly JobPosting[]> {
+  ): Promise<readonly IncomingJobPublication[]> {
     return this.jobSource.fetch(criteria);
   }
 }

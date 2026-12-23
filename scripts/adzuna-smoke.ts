@@ -1,6 +1,6 @@
 import "dotenv/config";
 
-import { FetchJobPostings } from "../src/application/job-posting/use-cases/FetchJobPostings";
+import { FetchIncomingJobPublications } from "../src/application/job-posting/use-cases/FetchIncomingJobPublications";
 import { AdzunaJobSource } from "../src/infrastructure/adzuna/AdzunaJobSource";
 import { loadAdzunaRuntimeConfiguration } from "../src/infrastructure/adzuna/AdzunaRuntimeConfiguration";
 import { JobSearchCriteria } from "../src/application/job-posting/queries/JobSearchCriteria";
@@ -10,20 +10,22 @@ async function run(): Promise<void> {
     country: process.env.ADZUNA_COUNTRY ?? "gb",
   });
   const jobSource = new AdzunaJobSource(configuration);
-  const fetchJobPostings = new FetchJobPostings(jobSource);
+  const fetchIncomingJobPublications = new FetchIncomingJobPublications(
+    jobSource,
+  );
   const criteria = JobSearchCriteria.create({
     keywords: "software developer",
   });
-  
-  const jobPostings = await fetchJobPostings.execute(criteria);
 
-  console.info(`Received ${jobPostings.length} Adzuna job postings.`);
+  const publications = await fetchIncomingJobPublications.execute(criteria);
 
-  for (const jobPosting of jobPostings.slice(0, 3)) {
+  console.info(`Received ${publications.length} Adzuna job publications.`);
+
+  for (const publication of publications.slice(0, 3)) {
     console.info({
-      title: jobPosting.title.value,
-      company: jobPosting.companyName.value,
-      location: jobPosting.location.value,
+      title: publication.title.value,
+      company: publication.companyName.value,
+      location: publication.location.value,
     });
   }
 }
@@ -36,8 +38,8 @@ run().catch((error: unknown) => {
   ) {
     console.error(error.message);
   } else {
-  console.error("Adzuna smoke test failed:", error);
-}
+    console.error("Adzuna smoke test failed:", error);
+  }
 
   process.exitCode = 1;
 });

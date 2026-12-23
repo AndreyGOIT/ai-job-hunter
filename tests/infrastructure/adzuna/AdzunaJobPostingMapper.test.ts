@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { AdzunaJobPostingMapper } from "../../../src/infrastructure/adzuna/AdzunaJobPostingMapper";
 
 describe("AdzunaJobPostingMapper", () => {
-  it("maps an Adzuna job response into a JobPosting", () => {
+  it("maps an Adzuna job response into an IncomingJobPublication", () => {
     const adzunaJob = {
       id: "129698749",
       title: "Javascript Developer",
@@ -19,21 +19,26 @@ describe("AdzunaJobPostingMapper", () => {
         display_name: "Marlow, Buckinghamshire",
       },
     };
+    const observedAt = new Date("2026-12-23T10:00:00.000Z");
     const mapper = new AdzunaJobPostingMapper();
 
-    const jobPosting = mapper.map(adzunaJob);
+    const publication = mapper.map(adzunaJob, observedAt);
 
-    expect(jobPosting.id.value).not.toBe(adzunaJob.id);
-    expect(jobPosting.title.value).toBe("Javascript Developer");
-    expect(jobPosting.companyName.value).toBe("Corporate Project Solutions");
-    expect(jobPosting.description.value).toBe(
+    expect(publication.externalId.value).toBe("129698749");
+    expect(publication.sourceUrl).toBe(adzunaJob.redirect_url);
+    expect(publication.title.value).toBe("Javascript Developer");
+    expect(publication.companyName.value).toBe(
+      "Corporate Project Solutions",
+    );
+    expect(publication.description.value).toBe(
       "JavaScript Developer Corporate ...",
     );
-    expect(jobPosting.source.value).toBe("ADZUNA");
-    expect(jobPosting.location.value).toBe("Marlow, Buckinghamshire");
-    expect(jobPosting.employmentType.value).toBe("FULL_TIME");
-    expect(jobPosting.workMode).toBeUndefined();
-    expect(jobPosting.status.value).toBe("OPEN");
+    expect(publication.source.value).toBe("ADZUNA");
+    expect(publication.location.value).toBe("Marlow, Buckinghamshire");
+    expect(publication.employmentType.value).toBe("FULL_TIME");
+    expect(publication.workMode).toBeUndefined();
+    expect(publication.publicationStatus.value).toBe("OPEN");
+    expect(publication.observedAt).toBe(observedAt);
   });
 
   it("throws for an unsupported Adzuna contract type", () => {
@@ -52,8 +57,9 @@ describe("AdzunaJobPostingMapper", () => {
       },
     };
     const mapper = new AdzunaJobPostingMapper();
+    const observedAt = new Date("2026-12-23T10:00:00.000Z");
 
-    expect(() => mapper.map(adzunaJob)).toThrow(
+    expect(() => mapper.map(adzunaJob, observedAt)).toThrow(
       "Unsupported Adzuna contract type: temporary",
     );
   });
@@ -76,10 +82,11 @@ describe("AdzunaJobPostingMapper", () => {
     };
 
     const mapper = new AdzunaJobPostingMapper();
+    const observedAt = new Date("2026-12-23T10:00:00.000Z");
 
-    const jobPosting = mapper.map(adzunaJob);
+    const publication = mapper.map(adzunaJob, observedAt);
 
-    expect(jobPosting.employmentType.value).toBe("FULL_TIME");
+    expect(publication.employmentType.value).toBe("FULL_TIME");
   });
 
   it("maps a permanent part-time Adzuna job to PART_TIME", () => {
@@ -100,9 +107,10 @@ describe("AdzunaJobPostingMapper", () => {
     };
 
     const mapper = new AdzunaJobPostingMapper();
+    const observedAt = new Date("2026-12-23T10:00:00.000Z");
 
-    const jobPosting = mapper.map(adzunaJob);
+    const publication = mapper.map(adzunaJob, observedAt);
 
-    expect(jobPosting.employmentType.value).toBe("PART_TIME");
+    expect(publication.employmentType.value).toBe("PART_TIME");
   });
 });

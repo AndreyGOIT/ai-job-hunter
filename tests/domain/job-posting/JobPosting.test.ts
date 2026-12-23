@@ -6,7 +6,6 @@ import { JobPostingId } from "../../../src/domain/job-posting/value-objects/JobP
 import { JobTitle } from "../../../src/domain/job-posting/value-objects/JobTitle";
 import { CompanyName } from "../../../src/domain/job-posting/value-objects/CompanyName";
 import { JobDescription } from "../../../src/domain/job-posting/value-objects/JobDescription";
-import { JobPostingSource } from "../../../src/domain/job-posting/value-objects/JobPostingSource";
 import { JobPostingStatus } from "../../../src/domain/job-posting/value-objects/JobPostingStatus";
 import { JobLocation } from "../../../src/domain/job-posting/value-objects/JobLocation";
 import { EmploymentType } from "../../../src/domain/profile/value-objects/EmploymentType";
@@ -17,9 +16,6 @@ describe("JobPosting Entity", () => {
   const companyName = CompanyName.create("Acme Oy");
   const description = JobDescription.create(
     "We are looking for a Full Stack Developer.",
-  );
-  const source = JobPostingSource.create(
-    "TEST_SOURCE",
   );
   const status = JobPostingStatus.create("OPEN");
   const location = JobLocation.create("Helsinki");
@@ -32,7 +28,6 @@ describe("JobPosting Entity", () => {
       title,
       companyName,
       description,
-      source,
       status,
       location,
       employmentType,
@@ -48,7 +43,6 @@ describe("JobPosting Entity", () => {
       title,
       companyName,
       description,
-      source,
       status,
       location,
       employmentType,
@@ -64,7 +58,6 @@ describe("JobPosting Entity", () => {
       title,
       companyName,
       description,
-      source,
       status,
       location,
       employmentType,
@@ -80,7 +73,6 @@ describe("JobPosting Entity", () => {
       title,
       companyName,
       description,
-      source,
       status,
       location,
       employmentType,
@@ -96,7 +88,6 @@ describe("JobPosting Entity", () => {
       title,
       companyName,
       description,
-      source,
       status,
       location,
       employmentType,
@@ -106,53 +97,35 @@ describe("JobPosting Entity", () => {
     expect(jobPosting.description.equals(description)).toBe(true);
   });
 
-  it("returns its source", () => {
+  it("returns its location", () => {
     const jobPosting = JobPosting.create({
       id,
       title,
       companyName,
       description,
-      source,
       status,
       location,
       employmentType,
       workMode,
     });
 
-    expect(jobPosting.source.equals(source)).toBe(true);
-  });
-
-  it("returns its location", () => {
-  const jobPosting = JobPosting.create({
-    id,
-    title,
-    companyName,
-    description,
-    source,
-    status,
-    location,
-    employmentType,
-    workMode,
-  });
-
-  expect(jobPosting.location.equals(location)).toBe(true);
+    expect(jobPosting.location.equals(location)).toBe(true);
   });
 
   it("returns its employment type", () => {
-  const jobPosting = JobPosting.create({
-    id,
-    title,
-    companyName,
-    description,
-    source,
-    status,
-    location,
-    employmentType,
-    workMode,
-  });
+    const jobPosting = JobPosting.create({
+      id,
+      title,
+      companyName,
+      description,
+      status,
+      location,
+      employmentType,
+      workMode,
+    });
 
-  expect(jobPosting.employmentType.equals(employmentType)).toBe(true);
-});
+    expect(jobPosting.employmentType.equals(employmentType)).toBe(true);
+  });
 
   it("returns its work mode", () => {
     const jobPosting = JobPosting.create({
@@ -160,7 +133,6 @@ describe("JobPosting Entity", () => {
       title,
       companyName,
       description,
-      source,
       status,
       location,
       employmentType,
@@ -176,7 +148,6 @@ describe("JobPosting Entity", () => {
       title,
       companyName,
       description,
-      source,
       status,
       location,
       employmentType,
@@ -188,7 +159,6 @@ describe("JobPosting Entity", () => {
       title,
       companyName,
       description,
-      source,
       status,
       location,
       employmentType,
@@ -204,7 +174,6 @@ describe("JobPosting Entity", () => {
       title,
       companyName,
       description,
-      source,
       status,
       location,
       employmentType,
@@ -216,7 +185,6 @@ describe("JobPosting Entity", () => {
       title,
       companyName,
       description,
-      source,
       status,
       location,
       employmentType,
@@ -232,7 +200,6 @@ describe("JobPosting Entity", () => {
       title,
       companyName,
       description,
-      source,
       status,
       location,
       employmentType,
@@ -246,45 +213,37 @@ describe("JobPosting Entity", () => {
     expect(jobPosting.description.equals(newDescription)).toBe(true);
   });
 
-  it("updates its source", () => {
+  it("updates its title", () => {
     const jobPosting = JobPosting.create({
       id,
       title,
       companyName,
       description,
-      source,
       status,
       location,
       employmentType,
       workMode,
     });
 
-    const newSource = JobPostingSource.create(
-      "UPDATED_SOURCE",
-    );
+    const newTitle = JobTitle.create("Senior Full Stack Developer");
 
-    jobPosting.updateSource(newSource);
+    jobPosting.updateTitle(newTitle);
 
-    expect(jobPosting.source.equals(newSource)).toBe(true);
-  });
-    
-  it("updates its title", () => {
-  const jobPosting = JobPosting.create({
-    id,
-    title,
-    companyName,
-    description,
-    source,
-    status,
-    location,
-    employmentType,
-    workMode,
+    expect(jobPosting.title.equals(newTitle)).toBe(true);
   });
 
-  const newTitle = JobTitle.create("Senior Full Stack Developer");
+  it("does not expose a source", () => {
+    const jobPosting = JobPosting.create({
+      id,
+      title,
+      companyName,
+      description,
+      status,
+      location,
+      employmentType,
+      workMode,
+    });
 
-  jobPosting.updateTitle(newTitle);
-
-  expect(jobPosting.title.equals(newTitle)).toBe(true);
-});
+    expect("source" in jobPosting).toBe(false);
+  });
 });

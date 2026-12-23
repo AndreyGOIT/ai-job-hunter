@@ -11,7 +11,7 @@ describe("AdzunaJobSource", () => {
     vi.unstubAllGlobals();
   });
 
-  it("fetches Adzuna jobs and maps them into job postings", async () => {
+  it("fetches Adzuna jobs and maps them into incoming job publications", async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
       json: vi.fn().mockResolvedValue({
@@ -44,10 +44,26 @@ describe("AdzunaJobSource", () => {
               display_name: "London",
             },
           },
+          {
+            id: "129698751",
+            title: "Second Valid Job",
+            description: "Second valid job description.",
+            redirect_url: "https://adzuna.co.uk/jobs/land/ad/129698751",
+            contract_type: "permanent",
+            contract_time: "full_time",
+            company: {
+              display_name: "Second Company",
+            },
+            location: {
+              area: ["UK"],
+              display_name: "London",
+            },
+          },
         ],
       }),
     });
     vi.stubGlobal("fetch", fetchMock);
+
     const jobSource = new AdzunaJobSource({
       appId: "test-app-id",
       appKey: "test-app-key",
@@ -61,14 +77,20 @@ describe("AdzunaJobSource", () => {
       resultsPerPage: 10,
     });
 
-    const jobPostings = await jobSource.fetch(criteria);
+    const publications = await jobSource.fetch(criteria);
 
     expect(fetchMock).toHaveBeenCalledWith(
       "https://api.adzuna.com/v1/api/jobs/gb/search/2?app_id=test-app-id&app_key=test-app-key&results_per_page=10&what=full+stack+developer&where=Helsinki",
     );
-    expect(jobPostings).toHaveLength(1);
-    expect(jobPostings[0].title.value).toBe("Javascript Developer");
-    expect(jobPostings[0].workMode).toBeUndefined();
+    expect(publications).toHaveLength(2);
+    expect(publications[0].externalId.value).toBe("129698749");
+    expect(publications[0].sourceUrl).toBe(
+      "https://adzuna.co.uk/jobs/land/ad/129698749",
+    );
+    expect(publications[0].title.value).toBe("Javascript Developer");
+    expect(publications[0].workMode).toBeUndefined();
+    expect(publications[0].observedAt).toBeInstanceOf(Date);
+    expect(publications[0].observedAt).toBe(publications[1].observedAt);
   });
 
   it.each([

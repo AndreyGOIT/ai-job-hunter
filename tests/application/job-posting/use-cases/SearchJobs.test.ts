@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { BuildJobSearchCriteria } from "../../../../src/application/job-posting/use-cases/BuildJobSearchCriteria";
-import { FetchJobPostings } from "../../../../src/application/job-posting/use-cases/FetchJobPostings";
+import { JobPostingRepository } from "../../../../src/application/job-posting/ports/JobPostingRepository";
 import { SearchJobs } from "../../../../src/application/job-posting/use-cases/SearchJobs";
 import { JobSearchCriteria } from "../../../../src/application/job-posting/queries/JobSearchCriteria";
 import { ProfessionalProfile } from "../../../../src/domain/profile/entities/ProfessionalProfile";
@@ -17,16 +17,13 @@ import { CompanyName } from "../../../../src/domain/job-posting/value-objects/Co
 import { JobDescription } from "../../../../src/domain/job-posting/value-objects/JobDescription";
 import { JobLocation } from "../../../../src/domain/job-posting/value-objects/JobLocation";
 import { JobPostingId } from "../../../../src/domain/job-posting/value-objects/JobPostingId";
-import { JobPostingSource } from "../../../../src/domain/job-posting/value-objects/JobPostingSource";
 import { JobPostingStatus } from "../../../../src/domain/job-posting/value-objects/JobPostingStatus";
 import { JobTitle } from "../../../../src/domain/job-posting/value-objects/JobTitle";
 
 class FakeBuildJobSearchCriteria extends BuildJobSearchCriteria {
   public receivedProfile: ProfessionalProfile | undefined;
 
-  public override execute(
-    profile: ProfessionalProfile,
-  ): JobSearchCriteria {
+  public override execute(profile: ProfessionalProfile): JobSearchCriteria {
     this.receivedProfile = profile;
 
     return JobSearchCriteria.create({
@@ -36,16 +33,16 @@ class FakeBuildJobSearchCriteria extends BuildJobSearchCriteria {
   }
 }
 
-class FakeFetchJobPostings extends FetchJobPostings {
+class FakeJobPostingRepository implements JobPostingRepository {
   public receivedCriteria: JobSearchCriteria | undefined;
 
-  public constructor(private readonly jobPostings: readonly JobPosting[]) {
-    super({
-      fetch: async (criteria: JobSearchCriteria) => {
-        this.receivedCriteria = criteria;
-        return this.jobPostings;
-      },
-    });
+  public constructor(private readonly jobPostings: readonly JobPosting[]) {}
+
+  public async search(
+    criteria: JobSearchCriteria,
+  ): Promise<readonly JobPosting[]> {
+    this.receivedCriteria = criteria;
+    return this.jobPostings;
   }
 }
 
@@ -66,7 +63,6 @@ describe("SearchJobs", () => {
       title: JobTitle.create("Full Stack Developer"),
       companyName: CompanyName.create("Acme Oy"),
       description: JobDescription.create("Build web applications."),
-      source: JobPostingSource.create("TEST_SOURCE"),
       status: JobPostingStatus.create("OPEN"),
       location: JobLocation.create("Helsinki"),
       workMode: WorkMode.create("HYBRID"),
@@ -78,7 +74,6 @@ describe("SearchJobs", () => {
       title: JobTitle.create("Backend Developer"),
       companyName: CompanyName.create("Example Company"),
       description: JobDescription.create("Build backend services."),
-      source: JobPostingSource.create("TEST_SOURCE"),
       status: JobPostingStatus.create("OPEN"),
       location: JobLocation.create("Espoo"),
       workMode: WorkMode.create("REMOTE"),
@@ -86,20 +81,20 @@ describe("SearchJobs", () => {
     });
 
     const buildCriteria = new FakeBuildJobSearchCriteria();
-    const fetchPostings = new FakeFetchJobPostings([
+    const jobPostingRepository = new FakeJobPostingRepository([
       firstJobPosting,
       secondJobPosting,
     ]);
 
-    const useCase = new SearchJobs(buildCriteria, fetchPostings);
+    const useCase = new SearchJobs(buildCriteria, jobPostingRepository);
 
     const jobPostings = await useCase.execute(profile);
 
     expect(buildCriteria.receivedProfile).toBe(profile);
-    expect(fetchPostings.receivedCriteria?.keywords).toBe(
+    expect(jobPostingRepository.receivedCriteria?.keywords).toBe(
       "full stack developer",
     );
-    expect(fetchPostings.receivedCriteria?.location).toBe("Helsinki");
+    expect(jobPostingRepository.receivedCriteria?.location).toBe("Helsinki");
     expect(jobPostings).toEqual([firstJobPosting, secondJobPosting]);
   });
 });

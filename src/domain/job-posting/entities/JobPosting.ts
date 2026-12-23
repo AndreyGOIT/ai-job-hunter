@@ -1,7 +1,6 @@
 import { CompanyName } from "../value-objects/CompanyName";
 import { JobDescription } from "../value-objects/JobDescription";
 import { JobPostingId } from "../value-objects/JobPostingId";
-import { JobPostingSource } from "../value-objects/JobPostingSource";
 import { JobPostingStatus } from "../value-objects/JobPostingStatus";
 import { JobTitle } from "../value-objects/JobTitle";
 import { JobLocation } from "../value-objects/JobLocation";
@@ -13,7 +12,6 @@ export type JobPostingProps = {
   title: JobTitle;
   companyName: CompanyName;
   description: JobDescription;
-  source: JobPostingSource;
   status: JobPostingStatus;
   location: JobLocation;
   employmentType: EmploymentType;
@@ -49,14 +47,6 @@ export class JobPosting {
 
   public updateDescription(description: JobDescription): void {
     this.props.description = description;
-  }
-
-  public get source(): JobPostingSource {
-    return this.props.source;
-  }
-
-  public updateSource(source: JobPostingSource): void {
-    this.props.source = source;
   }
 
   public get status(): JobPostingStatus {

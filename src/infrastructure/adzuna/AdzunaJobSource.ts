@@ -1,5 +1,5 @@
+import { IncomingJobPublication } from "../../application/job-posting/models/IncomingJobPublication";
 import { JobSource } from "../../application/job-posting/ports/JobSource";
-import { JobPosting } from "../../domain/job-posting/entities/JobPosting";
 import { JobSearchCriteria } from "../../application/job-posting/queries/JobSearchCriteria";
 import { AdzunaJobPostingMapper } from "./AdzunaJobPostingMapper";
 
@@ -24,7 +24,7 @@ export class AdzunaJobSource implements JobSource {
 
   public async fetch(
     criteria: JobSearchCriteria,
-  ): Promise<readonly JobPosting[]> {
+  ): Promise<readonly IncomingJobPublication[]> {
     const response = await globalThis.fetch(this.buildSearchUrl(criteria));
 
     if (!response.ok) {
@@ -32,12 +32,13 @@ export class AdzunaJobSource implements JobSource {
     }
 
     const payload = (await response.json()) as AdzunaSearchResponse;
+    const observedAt = new Date();
 
-    const jobPostings: JobPosting[] = [];
+    const publications: IncomingJobPublication[] = [];
 
     for (const job of payload.results) {
       try {
-        jobPostings.push(this.mapper.map(job));
+        publications.push(this.mapper.map(job, observedAt));
       } catch (error: unknown) {
         if (
           error instanceof Error &&
@@ -50,7 +51,7 @@ export class AdzunaJobSource implements JobSource {
       }
     }
 
-    return jobPostings;
+    return publications;
   }
 
   private buildSearchUrl(criteria: JobSearchCriteria): string {
@@ -62,6 +63,7 @@ export class AdzunaJobSource implements JobSource {
     url.searchParams.set("app_key", this.options.appKey);
     url.searchParams.set("results_per_page", String(criteria.resultsPerPage));
     url.searchParams.set("what", criteria.keywords);
+
     if (criteria.employmentType?.value === "FULL_TIME") {
       url.searchParams.set("full_time", "1");
     }
