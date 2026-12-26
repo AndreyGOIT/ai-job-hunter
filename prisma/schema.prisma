@@ -7,6 +7,33 @@ datasource db {
   provider = "postgresql"
 }
 
+enum EmploymentType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+}
+
+enum WorkMode {
+  REMOTE
+  HYBRID
+  ONSITE
+}
+
+enum JobPostingStatus {
+  OPEN
+  CLOSED
+}
+
+enum PublicationStatus {
+  OPEN
+  CLOSED
+}
+
+enum AvailabilityStatus {
+  AVAILABLE
+  UNAVAILABLE
+}
+
 model User {
   id                  String               @id @db.Uuid
   email               String               @unique
@@ -43,4 +70,40 @@ model UserIdentity {
 
   @@id([issuer, subject])
   @@index([userId])
+}
+
+model JobPosting {
+  id             String           @id @db.Uuid
+  title          String
+  companyName    String
+  description    String
+  location       String
+  employmentType EmploymentType
+  workMode       WorkMode?
+  status         JobPostingStatus
+
+  publications ExternalJobPublication[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ExternalJobPublication {
+  id                 String             @id @db.Uuid
+  jobPostingId       String             @db.Uuid
+  source             String
+  externalId         String
+  sourceUrl          String
+  publicationStatus  PublicationStatus
+  availabilityStatus AvailabilityStatus
+
+  firstSeenAt   DateTime
+  lastSeenAt    DateTime
+  unavailableAt DateTime?
+
+  jobPosting JobPosting @relation(fields: [jobPostingId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@unique([source, externalId])
+  @@index([jobPostingId])
+  @@index([availabilityStatus])
 }

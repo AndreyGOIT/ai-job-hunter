@@ -15,6 +15,7 @@ export type ExternalJobPublicationProps = {
   firstSeenAt: Date;
   lastSeenAt: Date;
   unavailableAt: Date | null;
+  sourceUrl: string;
 };
 
 export type CreateExternalJobPublicationProps = {
@@ -24,6 +25,7 @@ export type CreateExternalJobPublicationProps = {
   externalId: ExternalJobId;
   publicationStatus: PublicationStatus;
   firstSeenAt: Date;
+  sourceUrl: string;
 };
 
 export class ExternalJobPublication {
@@ -43,11 +45,57 @@ export class ExternalJobPublication {
       jobPostingId: props.jobPostingId,
       source: props.source,
       externalId: props.externalId,
+      sourceUrl: props.sourceUrl,
       publicationStatus: props.publicationStatus,
       availabilityStatus: AvailabilityStatus.create("AVAILABLE"),
       firstSeenAt,
       lastSeenAt: new Date(firstSeenAt.getTime()),
       unavailableAt: null,
+    });
+  }
+
+  public static reconstitute(
+    props: ExternalJobPublicationProps,
+  ): ExternalJobPublication {
+    const { firstSeenAt, lastSeenAt, unavailableAt, availabilityStatus } =
+      props;
+
+    if (
+      Number.isNaN(firstSeenAt.getTime()) ||
+      Number.isNaN(lastSeenAt.getTime())
+    ) {
+      throw new Error("Invalid publication date.");
+    }
+
+    if (unavailableAt !== null && Number.isNaN(unavailableAt.getTime())) {
+      throw new Error("Invalid unavailableAt date.");
+    }
+
+    if (firstSeenAt.getTime() > lastSeenAt.getTime()) {
+      throw new Error("firstSeenAt cannot be later than lastSeenAt.");
+    }
+
+    if (availabilityStatus.value === "AVAILABLE" && unavailableAt !== null) {
+      throw new Error("Available publication cannot have unavailableAt.");
+    }
+
+    if (availabilityStatus.value === "UNAVAILABLE" && unavailableAt === null) {
+      throw new Error("Unavailable publication must have unavailableAt.");
+    }
+
+    if (
+      unavailableAt !== null &&
+      unavailableAt.getTime() < lastSeenAt.getTime()
+    ) {
+      throw new Error("unavailableAt cannot precede lastSeenAt.");
+    }
+
+    return new ExternalJobPublication({
+      ...props,
+      firstSeenAt: new Date(firstSeenAt.getTime()),
+      lastSeenAt: new Date(lastSeenAt.getTime()),
+      unavailableAt:
+        unavailableAt === null ? null : new Date(unavailableAt.getTime()),
     });
   }
 
@@ -129,6 +177,10 @@ export class ExternalJobPublication {
 
   public get externalId(): ExternalJobId {
     return this.props.externalId;
+  }
+
+  public get sourceUrl(): string {
+    return this.props.sourceUrl;
   }
 
   public get publicationStatus(): PublicationStatus {

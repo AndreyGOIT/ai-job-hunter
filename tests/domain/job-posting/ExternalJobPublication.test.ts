@@ -6,6 +6,7 @@ import { JobPostingId } from "../../../src/domain/job-posting/value-objects/JobP
 import { JobPostingSource } from "../../../src/domain/job-posting/value-objects/JobPostingSource";
 import { ExternalJobId } from "../../../src/domain/job-posting/value-objects/ExternalJobId";
 import { PublicationStatus } from "../../../src/domain/job-posting/value-objects/PublicationStatus";
+import { AvailabilityStatus } from "../../../src/domain/job-posting/value-objects/AvailabilityStatus";
 
 describe("ExternalJobPublication Aggregate", () => {
   const id = ExternalJobPublicationId.create();
@@ -14,6 +15,7 @@ describe("ExternalJobPublication Aggregate", () => {
   const externalId = ExternalJobId.create("123456");
   const publicationStatus = PublicationStatus.create("OPEN");
   const firstSeenAt = new Date("2026-12-22T08:00:00.000Z");
+  const sourceUrl = "https://www.adzuna.com/details/123456";
 
   const createPublication = () =>
     ExternalJobPublication.create({
@@ -23,6 +25,7 @@ describe("ExternalJobPublication Aggregate", () => {
       externalId,
       publicationStatus,
       firstSeenAt,
+      sourceUrl,
     });
 
   it("creates an external job publication", () => {
@@ -61,6 +64,12 @@ describe("ExternalJobPublication Aggregate", () => {
     expect(publication.publicationStatus.equals(publicationStatus)).toBe(true);
   });
 
+  it("returns its source URL", () => {
+    const publication = createPublication();
+
+    expect(publication.sourceUrl).toBe(sourceUrl);
+  });
+
   it("initializes availability status as AVAILABLE", () => {
     const publication = createPublication();
 
@@ -90,6 +99,7 @@ describe("ExternalJobPublication Aggregate", () => {
       externalId,
       publicationStatus,
       firstSeenAt: inputDate,
+      sourceUrl,
     });
 
     inputDate.setFullYear(2030);
@@ -126,6 +136,7 @@ describe("ExternalJobPublication Aggregate", () => {
         externalId,
         publicationStatus,
         firstSeenAt: new Date("invalid"),
+        sourceUrl,
       }),
     ).toThrow("Invalid firstSeenAt date.");
   });
@@ -147,6 +158,7 @@ describe("ExternalJobPublication Aggregate", () => {
       externalId,
       publicationStatus,
       firstSeenAt,
+      sourceUrl,
     });
 
     expect(first.equals(second)).toBe(false);
@@ -367,5 +379,139 @@ describe("ExternalJobPublication Aggregate", () => {
     publication.reassignJobPosting(originalJobPostingId);
 
     expect(publication.jobPostingId).toBe(originalJobPostingId);
+  });
+
+  describe("reconstitute", () => {
+    const reconstitutedProps = {
+      id,
+      jobPostingId,
+      source,
+      externalId,
+      publicationStatus,
+      availabilityStatus: AvailabilityStatus.create("UNAVAILABLE"),
+      firstSeenAt: new Date("2026-12-20T08:00:00.000Z"),
+      lastSeenAt: new Date("2026-12-22T08:00:00.000Z"),
+      unavailableAt: new Date("2026-12-22T10:00:00.000Z"),
+      sourceUrl,
+    };
+
+    it("restores an unavailable publication with its complete state", () => {
+      const publication =
+        ExternalJobPublication.reconstitute(reconstitutedProps);
+
+      expect(publication.id.equals(id)).toBe(true);
+      expect(publication.jobPostingId.equals(jobPostingId)).toBe(true);
+      expect(publication.source.equals(source)).toBe(true);
+      expect(publication.externalId.equals(externalId)).toBe(true);
+      expect(publication.publicationStatus.equals(publicationStatus)).toBe(
+        true,
+      );
+      expect(publication.availabilityStatus.value).toBe("UNAVAILABLE");
+      expect(publication.firstSeenAt).toEqual(reconstitutedProps.firstSeenAt);
+      expect(publication.lastSeenAt).toEqual(reconstitutedProps.lastSeenAt);
+      expect(publication.unavailableAt).toEqual(
+        reconstitutedProps.unavailableAt,
+      );
+      expect(publication.sourceUrl).toBe(sourceUrl);
+    });
+
+    it("restores an available publication without an unavailableAt timestamp", () => {
+      const props = {
+        ...reconstitutedProps,
+        availabilityStatus: AvailabilityStatus.create("AVAILABLE"),
+        unavailableAt: null,
+      };
+
+      const publication = ExternalJobPublication.reconstitute(props);
+
+      expect(publication.availabilityStatus.value).toBe("AVAILABLE");
+      expect(publication.unavailableAt).toBeNull();
+    });
+
+    it("does not retain references to input dates", () => {
+      const props = {
+        ...reconstitutedProps,
+        firstSeenAt: new Date(reconstitutedProps.firstSeenAt),
+        lastSeenAt: new Date(reconstitutedProps.lastSeenAt),
+        unavailableAt: new Date(reconstitutedProps.unavailableAt),
+      };
+
+      const publication = ExternalJobPublication.reconstitute(props);
+
+      props.firstSeenAt.setFullYear(2030);
+      props.lastSeenAt.setFullYear(2030);
+      props.unavailableAt.setFullYear(2030);
+
+      expect(publication.firstSeenAt).toEqual(
+        new Date("2026-12-20T08:00:00.000Z"),
+      );
+      expect(publication.lastSeenAt).toEqual(
+        new Date("2026-12-22T08:00:00.000Z"),
+      );
+      expect(publication.unavailableAt).toEqual(
+        new Date("2026-12-22T10:00:00.000Z"),
+      );
+    });
+
+    it("rejects firstSeenAt later than lastSeenAt", () => {
+      expect(() =>
+        ExternalJobPublication.reconstitute({
+          ...reconstitutedProps,
+          firstSeenAt: new Date("2026-12-23T08:00:00.000Z"),
+        }),
+      ).toThrow("firstSeenAt cannot be later than lastSeenAt.");
+    });
+
+    it("rejects an unavailable publication without unavailableAt", () => {
+      expect(() =>
+        ExternalJobPublication.reconstitute({
+          ...reconstitutedProps,
+          unavailableAt: null,
+        }),
+      ).toThrow("Unavailable publication must have unavailableAt.");
+    });
+
+    it("rejects an available publication with unavailableAt", () => {
+      expect(() =>
+        ExternalJobPublication.reconstitute({
+          ...reconstitutedProps,
+          availabilityStatus: AvailabilityStatus.create("AVAILABLE"),
+        }),
+      ).toThrow("Available publication cannot have unavailableAt.");
+    });
+
+    it("rejects invalid publication dates", () => {
+      expect(() =>
+        ExternalJobPublication.reconstitute({
+          ...reconstitutedProps,
+          firstSeenAt: new Date("invalid"),
+        }),
+      ).toThrow("Invalid publication date.");
+
+      expect(() =>
+        ExternalJobPublication.reconstitute({
+          ...reconstitutedProps,
+          lastSeenAt: new Date("invalid"),
+        }),
+      ).toThrow("Invalid publication date.");
+    });
+
+    it("rejects an invalid unavailableAt date", () => {
+      expect(() =>
+        ExternalJobPublication.reconstitute({
+          ...reconstitutedProps,
+          unavailableAt: new Date("invalid"),
+        }),
+      ).toThrow("Invalid unavailableAt date.");
+    });
+
+    it("rejects unavailableAt earlier than lastSeenAt", () => {
+      expect(() =>
+        ExternalJobPublication.reconstitute({
+          ...reconstitutedProps,
+          unavailableAt: new Date("2026-12-22T07:00:00.000Z"),
+        }),
+      ).toThrow("unavailableAt cannot precede lastSeenAt.");
+    });
   });
 });
