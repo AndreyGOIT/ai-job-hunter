@@ -1,8 +1,8 @@
 import { JobPosting } from "../../../domain/job-posting/entities/JobPosting";
-import { JobSearchCriteria } from "../queries/JobSearchCriteria";
+import { JobPostingId } from "../../../domain/job-posting/value-objects/JobPostingId";
 
 export interface JobPostingRepository {
-  search(
-    criteria: JobSearchCriteria,
-  ): Promise<readonly JobPosting[]>;
+  save(posting: JobPosting): Promise<void>;
+
+  findById(id: JobPostingId): Promise<JobPosting | null>;
 }

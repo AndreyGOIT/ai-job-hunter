@@ -1,19 +1,19 @@
+import { JobSearchResult } from "../models/JobSearchResult";
+import { JobSearchRepository } from "../ports/JobSearchRepository";
 import { ProfessionalProfile } from "../../../domain/profile/entities/ProfessionalProfile";
-import { JobPosting } from "../../../domain/job-posting/entities/JobPosting";
 import { BuildJobSearchCriteria } from "./BuildJobSearchCriteria";
-import { JobPostingRepository } from "../ports/JobPostingRepository";
 
 export class SearchJobs {
   public constructor(
     private readonly buildJobSearchCriteria: BuildJobSearchCriteria,
-    private readonly jobPostingRepository: JobPostingRepository,
+    private readonly jobSearchRepository: JobSearchRepository,
   ) {}
 
   public async execute(
     profile: ProfessionalProfile,
-  ): Promise<readonly JobPosting[]> {
+  ): Promise<readonly JobSearchResult[]> {
     const criteria = this.buildJobSearchCriteria.execute(profile);
 
-    return this.jobPostingRepository.search(criteria);
+    return this.jobSearchRepository.search(criteria);
   }
 }
