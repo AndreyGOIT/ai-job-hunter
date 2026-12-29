@@ -70,6 +70,25 @@ describe("ExternalJobPublication Aggregate", () => {
     expect(publication.sourceUrl).toBe(sourceUrl);
   });
 
+  it("updates its source URL without changing publication state", () => {
+    const publication = createPublication();
+    const unavailableAt = new Date("2026-12-22T10:00:00.000Z");
+
+    publication.markUnavailable(unavailableAt);
+
+    const originalLastSeenAt = publication.lastSeenAt;
+    const originalUnavailableAt = publication.unavailableAt;
+    const updatedSourceUrl = "https://www.adzuna.com/details/654321";
+
+    publication.updateSourceUrl(updatedSourceUrl);
+
+    expect(publication.sourceUrl).toBe(updatedSourceUrl);
+    expect(publication.publicationStatus.value).toBe("OPEN");
+    expect(publication.availabilityStatus.value).toBe("UNAVAILABLE");
+    expect(publication.lastSeenAt).toEqual(originalLastSeenAt);
+    expect(publication.unavailableAt).toEqual(originalUnavailableAt);
+  });
+
   it("initializes availability status as AVAILABLE", () => {
     const publication = createPublication();
 

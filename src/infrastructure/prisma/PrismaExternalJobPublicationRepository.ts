@@ -1,4 +1,3 @@
-
 import type { ExternalJobPublicationRepository } from "../../application/job-posting/ports/ExternalJobPublicationRepository";
 import { ExternalJobPublication } from "../../domain/job-posting/entities/ExternalJobPublication";
 import { ExternalJobId } from "../../domain/job-posting/value-objects/ExternalJobId";
@@ -8,22 +7,24 @@ import {
   ExternalJobPublicationMapper,
   type ExternalJobPublicationPersistenceData,
 } from "./ExternalJobPublicationMapper";
-import type { PrismaClient } from "../../generated/prisma/client";
+import type { Prisma } from "../../generated/prisma/client";
 import { getPrismaClient } from "./prismaClient";
 
 type PrismaExternalJobPublicationModel = Pick<
-  PrismaClient["externalJobPublication"],
+  Prisma.TransactionClient["externalJobPublication"],
   "upsert" | "findUnique" | "findMany"
 >;
 
-export class PrismaExternalJobPublicationRepository
-  implements ExternalJobPublicationRepository
-{
+export class PrismaExternalJobPublicationRepository implements ExternalJobPublicationRepository {
   private readonly mapper = new ExternalJobPublicationMapper();
   private readonly publicationModel: PrismaExternalJobPublicationModel;
 
-  constructor(client?: PrismaClient) {
-    this.publicationModel = (client ?? getPrismaClient()).externalJobPublication;
+  constructor(
+    client?: Pick<Prisma.TransactionClient, "externalJobPublication">,
+  ) {
+    this.publicationModel = (
+      client ?? getPrismaClient()
+    ).externalJobPublication;
   }
 
   public async save(publication: ExternalJobPublication): Promise<void> {

@@ -163,6 +163,10 @@ export class ExternalJobPublication {
     this.props.jobPostingId = jobPostingId;
   }
 
+  public updateSourceUrl(sourceUrl: string): void {
+    this.props.sourceUrl = sourceUrl;
+  }
+
   public get id(): ExternalJobPublicationId {
     return this.props.id;
   }
